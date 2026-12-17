@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b332d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PharmaDeck">
+  <title>PharmaDeck · Dr. Gulyás Dóra Zita</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Felső fejléc -->
+    <header class="topbar">
+      <div class="brand-wrap" id="brandHomeBtn" style="cursor:pointer;">
+        <div class="brand-logo">Rx</div>
+        <div>
+          <div class="brand-title">PharmaDeck</div>
+          <div class="brand-sub">Dr. Gulyás Dóra Zita · gyógyszerész</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="themeToggleBtn" title="Világos / sötét kártya mód" aria-label="Téma váltása">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 1. KEZDŐKÉPERNYŐ -->
+    <section id="view-home" class="view active">
+      <div class="hero-greeting">
+        <div class="owner-pill">
+          <span>✦</span>
+          <span>Dr. Gulyás Dóra Zita · gyógyszerész</span>
+        </div>
+        <h1 class="greeting-title">Szia, Dóri!</h1>
+        <p class="greeting-subtitle">
+          A teljes farmakológia 42 átlátható, gyorsan átfutható kártyán – hatásmechanizmussal, interakciókkal, hazai készítménynevekkel és kvízzel.
+        </p>
+
+        <div class="quote-box">
+          <div class="quote-label-row">
+            <span class="quote-label">Napi gondolat neked</span>
+            <button class="quote-refresh" id="newQuoteBtn" type="button">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Új idézet
+            </button>
+          </div>
+          <p class="quote-text" id="dailyQuoteText"></p>
+          <p class="quote-author" id="dailyQuoteAuthor"></p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="statLearned">0 / 42</div>
+          <div class="stat-label">Átnézett kártya</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statFavs">0</div>
+          <div class="stat-label">Kedvencek ★</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statBestQuiz">–</div>
+          <div class="stat-label">Legjobb kvíz</div>
+        </div>
+      </div>
+
+      <div class="home-actions">
+        <button class="btn-primary" id="homeOpenCardsBtn" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+          Kártyák lapozása
+        </button>
+        <button class="btn-secondary" id="homeStartQuizBtn" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Kvíz játék
+        </button>
+      </div>
+
+      <div class="section-heading">
+        <h2>Hatóanyag-csoportok</h2>
+        <span id="homeCatTotal">42 kártya · 8 terület</span>
+      </div>
+      <div class="category-tiles" id="homeCategoryTiles"></div>
+
+      <div class="home-footer-note">
+        PharmaDeck · Készült Dr. Gulyás Dóra Zita részére · Forrás: M. J. Neal – Rövid farmakológia
+      </div>
+    </section>
+
+    <!-- 2. KÁRTYA LAPOZÓ NÉZET -->
+    <section id="view-cards" class="view">
+      <div class="deck-controls-top">
+        <button class="deck-counter-btn" id="openListFromDeckBtn" type="button">
+          <span id="deckCounterText">01 / 42</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="deck-quick-btns">
+          <button class="pill-toggle" id="toggleLearnedBtn" type="button">✓ Megvan</button>
+          <button class="pill-toggle" id="toggleFavBtn" type="button">★</button>
+        </div>
+      </div>
+
+      <article class="study-card" id="studyCardContainer"></article>
+
+      <div class="card-pager">
+        <button class="pager-btn" id="prevCardBtn" type="button">← Előző</button>
+        <button class="pager-quiz-btn" id="quizThisCatBtn" type="button">Kvíz ebből</button>
+        <button class="pager-btn" id="nextCardBtn" type="button">Következő →</button>
+      </div>
+      <div class="swipe-hint">Tipp: ujjhúzással (balra / jobbra) is lapozhatsz a kártyák között</div>
+    </section>
+
+    <!-- 3. LISTASZERŰ KÁRTYAVÁLASZTÓ ÉS KERESŐ -->
+    <section id="view-list" class="view">
+      <div class="search-wrap">
+        <span class="search-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </span>
+        <input type="text" id="listSearchInput" class="search-input" placeholder="Keresés: hatóanyag, Concor, Augmentin, köszvény...">
+        <button type="button" id="listSearchClear" class="search-clear" aria-label="Törlés">×</button>
+      </div>
+
+      <div class="filter-scroll" id="listFilterChips"></div>
+      <div class="list-meta" id="listResultCount">42 kártya</div>
+      <div class="card-list" id="cardListContainer"></div>
+    </section>
+
+    <!-- 4. KVÍZ JÁTÉK -->
+    <section id="view-quiz" class="view">
+      <!-- Beállító képernyő -->
+      <div class="quiz-panel" id="quizSetupPanel">
+        <h2 class="quiz-heading">Farmakológia Kvíz</h2>
+        <p class="quiz-sub">Teszteld magad mechanizmusokból, mellékhatásokból, interakciókból és magyar készítménynevekből!</p>
+
+        <div class="quiz-label">1. Válaszlehetőségek száma</div>
+        <div class="mode-toggle-grid">
+          <button type="button" class="mode-card" data-mode="2" id="quizMode2">
+            <strong>2 választásos</strong>
+            <span>Igaz / Hamis és gyors kétválasztós párbaj</span>
+          </button>
+          <button type="button" class="mode-card selected" data-mode="4" id="quizMode4">
+            <strong>4 választásos</strong>
+            <span>Szakmai feleletválasztós teszt (A–D)</span>
+          </button>
+        </div>
+
+        <div class="quiz-label">2. Terület / Csoport kiválasztása</div>
+        <select id="quizCategorySelect" class="quiz-select"></select>
+
+        <div class="quiz-label">3. Kérdések száma</div>
+        <div class="count-row">
+          <button type="button" class="count-btn" data-count="5">5 kérdés</button>
+          <button type="button" class="count-btn selected" data-count="10">10 kérdés</button>
+          <button type="button" class="count-btn" data-count="15">15 kérdés</button>
+        </div>
+
+        <button type="button" class="btn-primary" id="startQuizRunBtn" style="width:100%; margin-top:18px;">
+          Kvíz indítása →
+        </button>
+      </div>
+
+      <!-- Aktív kvíz -->
+      <div class="quiz-panel hidden" id="quizActivePanel">
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressFill"></div></div>
+        <div class="quiz-top-meta">
+          <span id="quizStepText">1 / 10</span>
+          <span class="quiz-topic-pill" id="quizTopicPill">Interakció</span>
+          <span id="quizScoreLive">Pont: 0</span>
+        </div>
+        <div class="quiz-question" id="quizQuestionText"></div>
+        <div class="quiz-options" id="quizOptionsContainer"></div>
+
+        <div class="quiz-feedback hidden" id="quizFeedbackBox">
+          <strong id="quizFeedbackTitle"></strong>
+          <div id="quizFeedbackExplain"></div>
+          <div class="quiz-fb-actions">
+            <button type="button" class="pager-btn" id="quizJumpCardBtn">Kártya megnyitása</button>
+            <button type="button" class="btn-primary" id="quizNextBtn">Következő →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Eredmény -->
+      <div class="quiz-panel hidden" id="quizResultPanel">
+        <div class="quiz-result-score">
+          <div class="result-circle" id="quizResultPercent">90%</div>
+          <h2 class="quiz-heading" id="quizResultHeadline">Szuper vagy, Dóri!</h2>
+          <p class="quiz-sub" id="quizResultSub"></p>
+        </div>
+        <div id="quizMistakesWrap" class="hidden" style="margin-bottom:14px;">
+          <div class="quiz-label">Érdemes átnézni ezeket a kártyákat:</div>
+          <div class="card-list" id="quizMistakesList"></div>
+        </div>
+        <div class="home-actions">
+          <button type="button" class="btn-primary" id="quizRetryBtn">Új kvíz</button>
+          <button type="button" class="btn-secondary" id="quizBackSetupBtn">Beállítások</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Fix alsó mobil navigáció -->
+  <nav class="bottom-nav" aria-label="Fő navigáció">
+    <div class="bottom-nav-inner">
+      <button class="nav-item active" data-view="home" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Kezdőlap</span>
+      </button>
+      <button class="nav-item" data-view="cards" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+        <span>Kártyák</span>
+      </button>
+      <button class="nav-item" data-view="list" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span>Lista</span>
+      </button>
+      <button class="nav-item" data-view="quiz" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>Kvíz</span>
+      </button>
+    </div>
+  </nav>
+
+  <script src="./data/quotes.js"></script>
+  <script src="./data/illustrations.js"></script>
+  <script src="./data/cards_part1.js"></script>
+  <script src="./data/cards_part2.js"></script>
+  <script src="./data/quiz.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
